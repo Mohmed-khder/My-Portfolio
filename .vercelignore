@@ -1,0 +1,9 @@
+# Vercel can't run PHP — it would serve these files as plain text (exposing source & passwords).
+# The site falls back to data/projects.json and data/testimonials.json automatically.
+admin.php
+send_email.php
+api/
+composer.json
+composer.lock
+vendor/
+portfolio-pdf/

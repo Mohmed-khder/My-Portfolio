@@ -3,6 +3,16 @@
 @tailwind utilities;
 
 
+/* Stop sideways scrolling on phones.
+   - "clip" (not "hidden") so <html>/<body> do NOT become their own scroll container,
+     which would break GSAP ScrollTrigger (it listens to window scrolling).
+   - The overflow-x-hidden class was removed from <body> for the same reason. */
+html { overflow-x: hidden; }
+@supports (overflow: clip) {
+  html { overflow-x: clip; }
+}
+body { max-width: 100%; }
+
 /* NOTE: no CSS "scroll-behavior: smooth" — it breaks GSAP ScrollTrigger pinning
    (causes white gaps). Smooth anchor scrolling is done in js/main.js instead. */
 
@@ -498,6 +508,7 @@
   --tunnel-bg: #f7f5f2;        /* same warm off-white as the projects section */
   position: relative;
   height: 100vh;
+  height: 100svh;            /* stable height on phones (address bar) */
   background: var(--tunnel-bg);
   overflow: hidden;
 }
@@ -516,7 +527,7 @@
   margin-left: -1700px;
   height: 2600px;            /* depth of the tunnel */
   overflow: hidden;
-  backface-visibility: hidden;
+  /* no backface-visibility:hidden — some Android GPUs wrongly cull 90deg planes */
 }
 .tunnel-ceiling {
   top: 0;
@@ -618,7 +629,9 @@
 
 @media (max-width: 768px) {
   .tunnel-stage { perspective: 300px; }
-  .tunnel-row { height: 170px; line-height: 170px; font-size: 180px; }
+  /* smaller planes on phones: keeps GPU layers under the ~4096px mobile limit */
+  .tunnel-plane { width: 1600px; margin-left: -800px; height: 1400px; }
+  .tunnel-row { height: 110px; line-height: 110px; font-size: 120px; }
   .tunnel-title { flex-direction: column; align-items: center; gap: 0; font-size: clamp(44px, 13vw, 90px); }
   .tunnel-sub { letter-spacing: 0.12em; }
 }

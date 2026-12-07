@@ -740,6 +740,10 @@ video {
   top: 35%;
 }
 
+.isolate {
+  isolation: isolate;
+}
+
 .-z-10 {
   z-index: -10;
 }
@@ -770,6 +774,10 @@ video {
 
 .z-\[200\] {
   z-index: 200;
+}
+
+.z-\[60\] {
+  z-index: 60;
 }
 
 .z-\[9999\] {
@@ -1474,10 +1482,6 @@ video {
 
 .overflow-y-auto {
   overflow-y: auto;
-}
-
-.overflow-x-hidden {
-  overflow-x: hidden;
 }
 
 .truncate {
@@ -2364,6 +2368,10 @@ video {
   letter-spacing: 0.2em;
 }
 
+.tracking-normal {
+  letter-spacing: 0em;
+}
+
 .tracking-tight {
   letter-spacing: -0.025em;
 }
@@ -2821,6 +2829,25 @@ video {
 
 .ease-in-out {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Stop sideways scrolling on phones.
+   - "clip" (not "hidden") so <html>/<body> do NOT become their own scroll container,
+     which would break GSAP ScrollTrigger (it listens to window scrolling).
+   - The overflow-x-hidden class was removed from <body> for the same reason. */
+
+html {
+  overflow-x: hidden;
+}
+
+@supports (overflow: clip) {
+  html {
+    overflow-x: clip;
+  }
+}
+
+body {
+  max-width: 100%;
 }
 
 /* NOTE: no CSS "scroll-behavior: smooth" — it breaks GSAP ScrollTrigger pinning
@@ -3390,6 +3417,8 @@ video {
   /* same warm off-white as the projects section */
   position: relative;
   height: 100vh;
+  height: 100svh;
+  /* stable height on phones (address bar) */
   background: var(--tunnel-bg);
   overflow: hidden;
 }
@@ -3412,7 +3441,7 @@ video {
   height: 2600px;
   /* depth of the tunnel */
   overflow: hidden;
-  backface-visibility: hidden;
+  /* no backface-visibility:hidden — some Android GPUs wrongly cull 90deg planes */
 }
 
 .tunnel-ceiling {
@@ -3554,10 +3583,18 @@ video {
     perspective: 300px;
   }
 
+  /* smaller planes on phones: keeps GPU layers under the ~4096px mobile limit */
+
+  .tunnel-plane {
+    width: 1600px;
+    margin-left: -800px;
+    height: 1400px;
+  }
+
   .tunnel-row {
-    height: 170px;
-    line-height: 170px;
-    font-size: 180px;
+    height: 110px;
+    line-height: 110px;
+    font-size: 120px;
   }
 
   .tunnel-title {
@@ -4009,6 +4046,11 @@ video {
     padding-right: 5rem;
   }
 
+  .sm\:px-4 {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
   .sm\:px-5 {
     padding-left: 1.25rem;
     padding-right: 1.25rem;
@@ -4038,6 +4080,10 @@ video {
     line-height: 2rem;
   }
 
+  .sm\:text-\[11px\] {
+    font-size: 11px;
+  }
+
   .sm\:text-\[40px\] {
     font-size: 40px;
   }
@@ -4050,6 +4096,10 @@ video {
   .sm\:text-xl {
     font-size: 1.25rem;
     line-height: 1.75rem;
+  }
+
+  .sm\:tracking-wider {
+    letter-spacing: 0.05em;
   }
 }
 
@@ -4113,6 +4163,10 @@ video {
 
   .lg\:mt-0 {
     margin-top: 0px;
+  }
+
+  .lg\:w-auto {
+    width: auto;
   }
 
   .lg\:grid-cols-2 {

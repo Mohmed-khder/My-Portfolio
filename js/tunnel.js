@@ -3,19 +3,29 @@
 // Scrolling moves the word rows toward the viewer (fly-through effect) while
 // a sequence of headlines (.tunnel-slide) flies in from the sides, then past the camera.
 (function () {
-  const ROWS = 40;          // rows per plane: fills the depth + extra for the long scroll travel
   const SCROLL_PER_SLIDE = 110; // % of screen height of scrolling per headline → more slides = longer scroll
+  const PRE_ROWS = 2;           // rows the tunnel drifts before it gets pinned
+  // Rows travelled per headline. Phones use fewer so the moving text layer stays small:
+  // mobile GPUs (esp. Facebook/Instagram in-app browsers) can't draw layers taller than ~4096px
+  // and just cut them off — that's what broke the tunnel on phones.
+  const rowsPerSlide = () => (window.innerWidth <= 768 ? 2 : 4);
 
-  function buildRows() {
+  function buildRows(slideCount) {
     document.querySelectorAll(".tunnel-rows").forEach((wrap) => {
       if (wrap.childElementCount) return;
       const word = wrap.dataset.word || "";
-      for (let i = 0; i < ROWS; i++) {
+      const addRow = () => {
         const row = document.createElement("div");
         row.className = "tunnel-row";
         row.textContent = `${word} ${word} ${word}`;
         wrap.appendChild(row);
-      }
+        return row;
+      };
+      // measure one row, then create only as many rows as the animation really needs
+      const rowH = addRow().offsetHeight || 200;
+      const planeDepth = wrap.parentElement.offsetHeight || 2600;
+      const total = Math.ceil(planeDepth / rowH) + PRE_ROWS + rowsPerSlide() * slideCount + 4;
+      for (let i = 1; i < total; i++) addRow();
     });
   }
 
@@ -28,7 +38,7 @@
     }
     const section = document.getElementById("tunnel");
     if (!section) return;
-    buildRows();
+    buildRows(section.querySelectorAll(".tunnel-slide").length);
 
     // No GSAP (CDN blocked) or user prefers less motion → show only the first headline, static
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -47,8 +57,10 @@
     const n = slides.length;
 
     const rowH = () => ceilingRows.firstElementChild.offsetHeight;
-    const pre = () => rowH() * 2;              // drift before pinning
-    const travel = () => rowH() * (4 * n);     // drift while pinned (scales with number of slides)
+    // rows per slide is fixed at load time (it decided how many rows were built)
+    const perSlide = rowsPerSlide();
+    const pre = () => rowH() * PRE_ROWS;              // drift before pinning
+    const travel = () => rowH() * (perSlide * n);     // drift while pinned (scales with number of slides)
 
     // Rows drift before the section is pinned, so it already feels alive.
     // Ceiling moves up (-y), floor moves down (+y) = both come toward the viewer.

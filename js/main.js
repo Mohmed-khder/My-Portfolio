@@ -78,6 +78,19 @@ function closeNotification() {
   if(notification) notification.classList.remove("show");
 }
 
+// ================= EmailJS (contact form) =================
+// Fill these from https://dashboard.emailjs.com :
+//   publicKey  → Account → General → Public Key
+//   serviceId  → Email Services (e.g. your Gmail service)
+//   templateId → Email Templates
+// The public key is meant to be public — it's safe to keep it in this file.
+const EMAILJS_CONFIG = {
+  publicKey: "YOUR_PUBLIC_KEY",
+  serviceId: "YOUR_SERVICE_ID",
+  templateId: "YOUR_TEMPLATE_ID",
+};
+const MESSAGE_MAX = 1000;
+
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("contactForm");
   if(!form) return;
@@ -91,15 +104,15 @@ document.addEventListener("DOMContentLoaded", function () {
   messageInput.addEventListener("input", function () {
     const count = this.value.length;
     messageCount.textContent = count;
-    if (count > 20) {
-      this.value = this.value.substring(0, 20);
-      messageCount.textContent = 20;
+    if (count > MESSAGE_MAX) {
+      this.value = this.value.substring(0, MESSAGE_MAX);
+      messageCount.textContent = MESSAGE_MAX;
     }
 
     if (this.value.length < 10) {
       showError(this, "Message must be at least 10 characters long");
-    } else if (this.value.length > 20) {
-      showError(this, "Message must be less than 20 characters");
+    } else if (this.value.length > MESSAGE_MAX) {
+      showError(this, `Message must be less than ${MESSAGE_MAX} characters`);
     } else {
       hideError(this);
     }
@@ -160,8 +173,8 @@ document.addEventListener("DOMContentLoaded", function () {
       isValid = false;
     }
 
-    if (messageInput.value.length < 10 || messageInput.value.length > 20) {
-      showError(messageInput, "Message must be between 10 and 20 characters");
+    if (messageInput.value.length < 10 || messageInput.value.length > MESSAGE_MAX) {
+      showError(messageInput, `Message must be between 10 and ${MESSAGE_MAX} characters`);
       isValid = false;
     }
 
@@ -169,41 +182,46 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
+    const showStatus = (ok, text) => {
+      formStatus.classList.remove("hidden", "bg-red-100", "text-red-700", "bg-green-100", "text-green-700");
+      formStatus.classList.add(ok ? "bg-green-100" : "bg-red-100", ok ? "text-green-700" : "text-red-700");
+      formStatus.textContent = text;
+      formStatus.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    if (!window.emailjs || EMAILJS_CONFIG.publicKey.startsWith("YOUR_")) {
+      showStatus(false, "Contact form is not configured yet. Please email me directly.");
+      return;
+    }
+
+    const originalButtonHTML = submitButton.innerHTML;
     submitButton.disabled = true;
     submitButton.textContent = "Sending...";
 
-    const formData = new FormData(this);
+    // These names must match the {{variables}} used in your EmailJS template
+    const templateParams = {
+      from_name: nameInput.value.trim(),
+      from_email: emailInput.value.trim(),
+      reply_to: emailInput.value.trim(),
+      message: messageInput.value.trim(),
+    };
 
-    fetch("send_email.php", {
-      method: "POST",
-      body: formData,
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        formStatus.classList.remove("hidden", "bg-red-100", "bg-green-100");
-        if (data.status === "success") {
-          formStatus.classList.add("bg-green-100", "text-green-700");
-          formStatus.textContent = "Message sent successfully!";
-          form.reset();
-          messageCount.textContent = "0";
-        } else {
-          formStatus.classList.add("bg-red-100", "text-red-700");
-          formStatus.textContent =
-            data.message || "Error sending message. Please try again.";
-        }
+    emailjs
+      .send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, templateParams, {
+        publicKey: EMAILJS_CONFIG.publicKey,
+      })
+      .then(() => {
+        showStatus(true, "Message sent successfully! I'll get back to you soon.");
+        form.reset();
+        messageCount.textContent = "0";
       })
       .catch((error) => {
-        console.error("Error:", error);
-        formStatus.classList.remove("hidden", "bg-green-100");
-        formStatus.classList.add("bg-red-100", "text-red-700");
-        formStatus.textContent = "Error sending message. Please try again.";
+        console.error("EmailJS error:", error);
+        showStatus(false, "Error sending message. Please try again or email me directly.");
       })
       .finally(() => {
-        // Re-enable submit button
         submitButton.disabled = false;
-        submitButton.textContent = "Send Message";
-        // Scroll status into view
-        formStatus.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        submitButton.innerHTML = originalButtonHTML;
       });
   });
 });

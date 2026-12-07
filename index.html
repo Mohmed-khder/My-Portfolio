@@ -77,6 +77,7 @@
                         <a href="#home" class="nav-link active-nav px-5 py-2 text-sm font-semibold text-gray-700 hover:text-gray-950 rounded-full transition-all duration-200 hover:bg-white/80">Home</a>
                         <a href="#skills" class="nav-link px-5 py-2 text-sm font-semibold text-gray-700 hover:text-gray-950 rounded-full transition-all duration-200 hover:bg-white/80">Skills</a>
                         <a href="#projects" class="nav-link px-5 py-2 text-sm font-semibold text-gray-700 hover:text-gray-950 rounded-full transition-all duration-200 hover:bg-white/80">Projects</a>
+                        <a href="#testimonials" class="nav-link px-5 py-2 text-sm font-semibold text-gray-700 hover:text-gray-950 rounded-full transition-all duration-200 hover:bg-white/80">Reviews</a>
                         <a href="#contact" class="nav-link px-5 py-2 text-sm font-semibold text-gray-700 hover:text-gray-950 rounded-full transition-all duration-200 hover:bg-white/80">Contact</a>
                     </nav>
 
@@ -102,6 +103,7 @@
                         <a href="#home" class="mobile-link py-3 text-base font-bold text-gray-800 hover:text-assent-secondary hover:bg-orange-50/50 rounded-xl transition-all">Home</a>
                         <a href="#skills" class="mobile-link py-3 text-base font-bold text-gray-800 hover:text-assent-secondary hover:bg-orange-50/50 rounded-xl transition-all">Skills</a>
                         <a href="#projects" class="mobile-link py-3 text-base font-bold text-gray-800 hover:text-assent-secondary hover:bg-orange-50/50 rounded-xl transition-all">Projects</a>
+                        <a href="#testimonials" class="mobile-link py-3 text-base font-bold text-gray-800 hover:text-assent-secondary hover:bg-orange-50/50 rounded-xl transition-all">Reviews</a>
                         <a href="#contact" class="mobile-link py-3 text-base font-bold text-gray-800 hover:text-assent-secondary hover:bg-orange-50/50 rounded-xl transition-all">Contact</a>
                     </div>
 
@@ -162,12 +164,12 @@
                 class="ri-arrow-up-line text-xl"></i></button>
         <!-- end top button -->
         <!-- start hero -->
-        <section class="hero relative bg-gradient-to-br from-gray-50 to-gray-200 pt-28 pb-20 sm:pt-32 lg:pt-36 overflow-hidden" id="home">
+        <section class="hero relative min-h-screen flex items-center bg-gradient-to-br from-gray-50 to-gray-200 pt-28 pb-20 sm:pt-32 lg:pt-36 overflow-hidden" id="home">
             <!-- Decorative blur background -->
             <div class="absolute top-0 left-0 w-[500px] h-[500px] bg-assent-secondary opacity-10 rounded-full mix-blend-multiply filter blur-[100px] animate-pulse"></div>
-            <div class="absolute bottom-0 right-0 w-[500px] h-[500px] bg-blue-400 opacity-10 rounded-full mix-blend-multiply filter blur-[100px] animate-pulse" style="animation-delay: 2s;"></div>
+            <div class="absolute bottom-0 right-0 w-[500px] h-[500px] bg-amber-400 opacity-20 rounded-full mix-blend-multiply filter blur-[100px] animate-pulse" style="animation-delay: 2s;"></div>
             
-            <div class="container mx-auto h-full relative z-10">
+            <div class="container mx-auto w-full h-full relative z-10">
                 <div class="flex flex-col xl:flex-row items-center justify-between h-full gap-10">
                     <!-- text -->
                     <div class="hero__text xl:w-[55%] text-center xl:text-left ">
@@ -196,6 +198,42 @@
             </div>
         </section>
         <!-- end hero -->
+        <!-- start 3D text tunnel (GSAP, see js/tunnel.js) -->
+        <section class="tunnel-section" id="tunnel" aria-label="Not just code">
+            <div class="tunnel-stage">
+                <div class="tunnel-plane tunnel-ceiling">
+                    <div class="tunnel-rows" data-word="Creative"></div>
+                </div>
+                <div class="tunnel-plane tunnel-floor">
+                    <div class="tunnel-rows" data-word="Experiences"></div>
+                </div>
+                <div class="tunnel-fog"></div>
+                <!-- Each slide flies in, then past the camera, while you scroll -->
+                <div class="tunnel-center">
+                    <div class="tunnel-slide">
+                        <h2 class="tunnel-title"><span class="tunnel-left">Not Just</span><span class="tunnel-right">Code</span></h2>
+                        <p class="tunnel-sub">I build interfaces people <span>remember</span></p>
+                    </div>
+                    <div class="tunnel-slide">
+                        <h2 class="tunnel-title"><span class="tunnel-left">Pixel</span><span class="tunnel-right">Perfect</span></h2>
+                        <p class="tunnel-sub">Every detail matches the <span>design</span></p>
+                    </div>
+                    <div class="tunnel-slide">
+                        <h2 class="tunnel-title"><span class="tunnel-left">Blazing</span><span class="tunnel-right">Fast</span></h2>
+                        <p class="tunnel-sub">Optimized for <span>speed</span> &amp; <span>SEO</span></p>
+                    </div>
+                    <div class="tunnel-slide">
+                        <h2 class="tunnel-title"><span class="tunnel-left">Fully</span><span class="tunnel-right">Responsive</span></h2>
+                        <p class="tunnel-sub">Looks great on <span>every screen</span></p>
+                    </div>
+                    <div class="tunnel-slide">
+                        <h2 class="tunnel-title"><span class="tunnel-left">Let's</span><span class="tunnel-right">Talk</span></h2>
+                        <p class="tunnel-sub">Your next project <span>starts here</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- end 3D text tunnel -->
         <!-- start skills -->
         <section class="pt-24 pb-24 overflow-hidden bg-white" id="skills">
             <div class="container mx-auto">
@@ -395,6 +433,26 @@
             <!-- </div> -->
         </section>
         <!-- end projects -->
+        <!-- start testimonials -->
+        <section class="pt-24 pb-24 bg-white overflow-hidden hidden" id="testimonials">
+            <div class="container mx-auto">
+                <div class="text-center mb-14">
+                    <h2 class="text-assent-secondary text-sm font-bold tracking-widest uppercase mb-2">Client Feedback</h2>
+                    <h1 class="text-[40px] lg:text-[48px] font-black text-gray-900 leading-tight">What Clients Say</h1>
+                    <p class="mt-4 text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">Real reviews and messages from people I've worked with.</p>
+                </div>
+            </div>
+            <!-- Infinite loop slider (filled by main.js) -->
+            <div class="testimonials-slider">
+                <div class="testimonials-track" id="testimonialsTrack"></div>
+            </div>
+        </section>
+        <!-- Lightbox -->
+        <div id="testimonialLightbox" class="testimonial-lightbox" aria-hidden="true">
+            <button class="testimonial-lightbox__close" aria-label="Close"><i class="ri-close-line"></i></button>
+            <img src="" alt="Testimonial">
+        </div>
+        <!-- end testimonials -->
         <!-- start contact -->
         <section class="pt-24 pb-24 relative bg-white" id="contact">
             <!-- Decorative background element -->
@@ -458,6 +516,9 @@
     <script src="js/scrollreveal.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mixitup/dist/mixitup.min.js"></script>
     <script src="https://static-bundles.visme.co/forms/vismeforms-embed.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="js/tunnel.js"></script>
     <script src="js/main.js"></script>
 
 </body>

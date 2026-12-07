@@ -2,7 +2,14 @@
     {
         "id": "41",
         "title": " Borsa Elbun",
-        "image": "assets\/img\/projects\/1794394208_borsa.png",
+        "image": "assets\/img\/projects\/1796650914_Screenshot 2026-12-07 154137.png",
+        "images": [
+            "assets\/img\/projects\/1796650914_Screenshot 2026-12-07 154137.png",
+            "assets\/img\/projects\/1796652610_0_e7880e.png",
+            "assets\/img\/projects\/1796652610_1_ce5dc5.png",
+            "assets\/img\/projects\/1796652610_2_e106d7.png",
+            "assets\/img\/projects\/1796652610_3_596468.png"
+        ],
         "category": "category4",
         "technologies": [
             "HTML",
@@ -32,6 +39,14 @@
         "id": "40",
         "title": "B-M Website",
         "image": "assets\/img\/projects\/1792759441_b-m.png",
+        "images": [
+            "assets\/img\/projects\/1792759441_b-m.png",
+            "assets\/img\/projects\/1796652769_0_230b66.png",
+            "assets\/img\/projects\/1796652769_1_5f6501.png",
+            "assets\/img\/projects\/1796652769_2_189c3d.png",
+            "assets\/img\/projects\/1796652769_3_e1b6aa.png",
+            "assets\/img\/projects\/1796652769_4_adfd53.png"
+        ],
         "category": "category4",
         "technologies": [
             "CSS",
@@ -345,7 +360,8 @@
         "previewLink": "https:\/\/bassamalkhouri.arkanzax.com\/ar",
         "isActive": true,
         "isFeatured": true,
-        "country": "assets\/flag\/aed.jpg"
+        "country": "assets\/flag\/aed.jpg",
+        "isInProgress": true
     },
     {
         "id": "27",
@@ -423,9 +439,11 @@
             "#7377ad"
         ],
         "githubLink": "",
-        "previewLink": "https:\/\/vortexautorepairing.com\/en",
+        "previewLink": "https:\/\/vortex-website-next.vercel.app\/en",
         "isActive": true,
         "isFeatured": true,
+        "isInProgress": false,
+        "hasIssue": false,
         "country": "assets\/flag\/aed.jpg"
     },
     {

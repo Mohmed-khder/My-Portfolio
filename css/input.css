@@ -3,9 +3,8 @@
 @tailwind utilities;
 
 
-* {
-  scroll-behavior: smooth;
-}
+/* NOTE: no CSS "scroll-behavior: smooth" — it breaks GSAP ScrollTrigger pinning
+   (causes white gaps). Smooth anchor scrolling is done in js/main.js instead. */
 
 /* width */
 ::-webkit-scrollbar {
@@ -395,4 +394,231 @@
   100% {
     transform: translateX(-2000px);
   }
+}
+
+/* ================= Testimonials infinite slider ================= */
+.testimonials-slider {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 0;
+  /* soft fade on both edges */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.testimonials-track {
+  display: flex;
+  gap: 24px;
+  width: max-content;
+  animation: testimonialsScroll var(--t-duration, 40s) linear infinite;
+}
+.testimonials-slider:hover .testimonials-track {
+  animation-play-state: paused;
+}
+.testimonial-card {
+  flex: 0 0 auto;
+  height: 380px;
+  cursor: zoom-in;
+  transition: transform 0.35s ease;
+}
+.testimonial-card:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+/* card width follows the screenshot itself — no background, no empty space */
+.testimonial-card img {
+  height: 100%;
+  width: auto;
+  max-width: 600px;
+  object-fit: contain;
+  display: block;
+}
+@media (max-width: 640px) {
+  .testimonial-card { height: 300px; }
+  .testimonial-card img { max-width: 80vw; }
+  .testimonials-track { gap: 16px; }
+}
+/* moves exactly one copy of the list (track holds 2 copies) */
+@keyframes testimonialsScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-50% - 12px)); }
+}
+@media (max-width: 640px) {
+  @keyframes testimonialsScroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(calc(-50% - 8px)); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .testimonials-track { animation: none; }
+  .testimonials-slider { overflow-x: auto; }
+}
+
+/* Lightbox */
+.testimonial-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+.testimonial-lightbox.open {
+  opacity: 1;
+  visibility: visible;
+}
+.testimonial-lightbox img {
+  max-width: 100%;
+  max-height: 90vh;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.testimonial-lightbox__close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.testimonial-lightbox__close:hover { background: #f96b00; color: #fff; }
+
+
+/* ================= 3D text tunnel (light mood) ================= */
+.tunnel-section {
+  --tunnel-bg: #f7f5f2;        /* same warm off-white as the projects section */
+  position: relative;
+  height: 100vh;
+  background: var(--tunnel-bg);
+  overflow: hidden;
+}
+.tunnel-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 400px;
+  perspective-origin: 50% 50%;
+}
+/* Ceiling & floor: big planes laid flat (rotated 90deg) going into the screen */
+.tunnel-plane {
+  position: absolute;
+  left: 50%;
+  width: 3400px;
+  margin-left: -1700px;
+  height: 2600px;            /* depth of the tunnel */
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.tunnel-ceiling {
+  top: 0;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+}
+.tunnel-floor {
+  bottom: 0;
+  transform-origin: bottom center;
+  transform: rotateX(90deg);
+}
+.tunnel-rows {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+.tunnel-ceiling .tunnel-rows { top: 0; }   /* extra rows hang past the far edge */
+.tunnel-floor .tunnel-rows { bottom: 0; flex-direction: column-reverse; }
+.tunnel-row {
+  height: 230px;
+  line-height: 230px;
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  font-size: 250px;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #dedad4;
+  user-select: none;
+}
+/* every 3rd row gets a soft brand-orange tint */
+.tunnel-row:nth-child(3n) { color: #fbd3b3; }
+
+/* fades the far end of the tunnel into the background = depth */
+.tunnel-fog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 24% at 50% 50%, var(--tunnel-bg) 0%, rgba(247, 245, 242, 0.9) 45%, rgba(247, 245, 242, 0) 100%),
+    linear-gradient(to bottom, rgba(247, 245, 242, 0.5) 0%, rgba(247, 245, 242, 0) 18%, rgba(247, 245, 242, 0) 82%, rgba(247, 245, 242, 0.5) 100%);
+}
+
+/* Centre headlines — slides stacked on top of each other */
+.tunnel-center {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.tunnel-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4vw;
+}
+.tunnel-title {
+  display: flex;
+  gap: 0.25em;
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  font-size: clamp(44px, 8.5vw, 180px);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.tunnel-left,
+.tunnel-right { display: inline-block; }
+.tunnel-left { color: #141414; }
+.tunnel-right {
+  color: #f96b00;
+  text-shadow: 0 10px 40px rgba(249, 107, 0, 0.25);
+}
+.tunnel-sub {
+  margin-top: 16px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: clamp(12px, 1.3vw, 18px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #555;
+}
+.tunnel-sub span { color: #f96b00; }
+
+/* No GSAP / reduced motion: just show the first headline */
+.tunnel-static .tunnel-slide:not(:first-child) { display: none; }
+
+@media (max-width: 768px) {
+  .tunnel-stage { perspective: 300px; }
+  .tunnel-row { height: 170px; line-height: 170px; font-size: 180px; }
+  .tunnel-title { flex-direction: column; align-items: center; gap: 0; font-size: clamp(44px, 13vw, 90px); }
+  .tunnel-sub { letter-spacing: 0.12em; }
 }

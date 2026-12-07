@@ -97,31 +97,104 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Handle image upload
-    $imagePath = '';
-    if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-        $uploadDir = '../assets/img/projects/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-        $fileName = time() . '_' . basename($_FILES['image']['name']);
-        $targetPath = $uploadDir . $fileName;
-        if (move_uploaded_file($_FILES['image']['tmp_name'], $targetPath)) {
-            $imagePath = 'assets/img/projects/' . $fileName;
-        } else {
-            http_response_code(500);
-            echo json_encode(["error" => "Failed to upload image"]);
-            exit;
+    // ---------- Images (gallery) ----------
+    // keepImages = JSON array of existing image paths to keep, in the order chosen in the dashboard.
+    // images[]   = new uploaded files, appended after the kept ones.
+    // The first image is the cover (also saved in "image" for backward compatibility).
+    $existingImages = [];
+    if ($existingProject) {
+        $existingImages = !empty($existingProject['images']) && is_array($existingProject['images'])
+            ? $existingProject['images']
+            : (!empty($existingProject['image']) ? [$existingProject['image']] : []);
+    }
+
+    $images = [];
+    if (isset($_POST['keepImages'])) {
+        $keep = json_decode($_POST['keepImages'], true);
+        if (is_array($keep)) {
+            foreach ($keep as $path) {
+                // only allow paths that really belong to this project
+                if (in_array($path, $existingImages, true) && !in_array($path, $images, true)) $images[] = $path;
+            }
         }
     } else {
-        if ($existingProject) {
-            $imagePath = $existingProject['image']; // Preserve existing image
-        } else {
-            http_response_code(400);
-            echo json_encode(["error" => "Image is required for new projects"]);
-            exit;
+        $images = $existingImages; // old clients that don't send keepImages
+    }
+
+    // Normalise uploads: supports images[] (multiple) and legacy single "image"
+    $uploads = [];
+    if (!empty($_FILES['images']) && is_array($_FILES['images']['name'])) {
+        foreach ($_FILES['images']['name'] as $i => $name) {
+            $uploads[] = [
+                'name' => $name,
+                'tmp'  => $_FILES['images']['tmp_name'][$i],
+                'err'  => $_FILES['images']['error'][$i],
+                'size' => $_FILES['images']['size'][$i],
+            ];
         }
     }
+    if (!empty($_FILES['image']) && !is_array($_FILES['image']['name'])) {
+        $uploads[] = [
+            'name' => $_FILES['image']['name'],
+            'tmp'  => $_FILES['image']['tmp_name'],
+            'err'  => $_FILES['image']['error'],
+            'size' => $_FILES['image']['size'],
+        ];
+    }
+
+    $uploadDir = '../assets/img/projects/';
+    if ($uploads && !is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+    $allowedExt = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+    $newPaths = [];
+
+    foreach ($uploads as $i => $up) {
+        if ($up['err'] === UPLOAD_ERR_NO_FILE) continue;
+        if ($up['err'] !== UPLOAD_ERR_OK) {
+            http_response_code(400);
+            echo json_encode(["error" => "Failed to upload " . $up['name']]);
+            exit;
+        }
+        $ext = strtolower(pathinfo($up['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowedExt) || @getimagesize($up['tmp']) === false) {
+            http_response_code(400);
+            echo json_encode(["error" => $up['name'] . " is not a valid image"]);
+            exit;
+        }
+        $fileName = time() . '_' . $i . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
+        if (!move_uploaded_file($up['tmp'], $uploadDir . $fileName)) {
+            http_response_code(500);
+            echo json_encode(["error" => "Failed to save " . $up['name']]);
+            exit;
+        }
+        $newPaths[$i] = 'assets/img/projects/' . $fileName;
+    }
+
+    // imageOrder = JSON array mixing kept paths and "__new__:<index>" tokens → final order
+    $order = isset($_POST['imageOrder']) ? json_decode($_POST['imageOrder'], true) : null;
+    if (is_array($order)) {
+        $ordered = [];
+        foreach ($order as $token) {
+            if (is_string($token) && strpos($token, '__new__:') === 0) {
+                $idx = (int)substr($token, 8);
+                if (isset($newPaths[$idx])) { $ordered[] = $newPaths[$idx]; unset($newPaths[$idx]); }
+            } elseif (in_array($token, $images, true) && !in_array($token, $ordered, true)) {
+                $ordered[] = $token;
+            }
+        }
+        // anything not mentioned in the order goes at the end
+        foreach ($images as $p) if (!in_array($p, $ordered, true)) $ordered[] = $p;
+        foreach ($newPaths as $p) $ordered[] = $p;
+        $images = $ordered;
+    } else {
+        foreach ($newPaths as $p) $images[] = $p;
+    }
+
+    if (!$images) {
+        http_response_code(400);
+        echo json_encode(["error" => "At least one image is required"]);
+        exit;
+    }
+    $imagePath = $images[0];
 
     if ($existingProject) {
         // Update existing project
@@ -129,6 +202,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             "id" => $existingProject['id'],
             "title" => $title,
             "image" => $imagePath,
+            "images" => array_values($images),
             "category" => $category,
             "technologies" => array_values($techs),
             "techColors" => $techColors,
@@ -152,6 +226,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             "id" => (string)($maxId + 1),
             "title" => $title,
             "image" => $imagePath,
+            "images" => array_values($images),
             "category" => $category,
             "technologies" => array_values($techs),
             "techColors" => $techColors,

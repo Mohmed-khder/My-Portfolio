@@ -123,8 +123,11 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
             <h1 class="text-xl font-bold">Admin Panel</h1>
         </div>
         <nav class="flex-1 p-4 space-y-2">
-            <a href="#" class="flex items-center gap-3 bg-blue-600 text-white px-4 py-3 rounded-xl font-medium transition-colors">
+            <a href="#" data-tab="projects" onclick="switchTab('projects'); return false;" class="tab-link flex items-center gap-3 bg-blue-600 text-white px-4 py-3 rounded-xl font-medium transition-colors">
                 <i class="ri-folder-open-fill text-lg"></i> Projects
+            </a>
+            <a href="#" data-tab="testimonials" onclick="switchTab('testimonials'); return false;" class="tab-link flex items-center gap-3 text-gray-400 hover:bg-gray-800 hover:text-white px-4 py-3 rounded-xl font-medium transition-colors">
+                <i class="ri-chat-quote-fill text-lg"></i> Testimonials
             </a>
             <a href="/" target="_blank" class="flex items-center gap-3 text-gray-400 hover:bg-gray-800 hover:text-white px-4 py-3 rounded-xl font-medium transition-colors">
                 <i class="ri-global-line text-lg"></i> View Site
@@ -149,13 +152,13 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
                 <button class="md:hidden text-gray-500 hover:text-gray-900 text-2xl">
                     <i class="ri-menu-line"></i>
                 </button>
-                <h2 class="text-xl font-bold text-gray-800">Manage Projects</h2>
+                <h2 class="text-xl font-bold text-gray-800" id="pageTitle">Manage Projects</h2>
             </div>
             <div class="flex gap-3">
-                <button onclick="loadProjects()" class="text-gray-500 hover:text-blue-600 p-2 rounded-lg hover:bg-blue-50 transition-all" title="Refresh">
+                <button onclick="currentTab === 'projects' ? loadProjects() : loadTestimonials()" class="text-gray-500 hover:text-blue-600 p-2 rounded-lg hover:bg-blue-50 transition-all" title="Refresh">
                     <i class="ri-refresh-line text-xl"></i>
                 </button>
-                <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md hover:shadow-lg">
+                <button id="newProjectBtn" onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md hover:shadow-lg">
                     <i class="ri-add-line text-lg"></i> <span class="hidden sm:inline">New Project</span>
                 </button>
                 <a href="?logout=1" class="text-gray-500 hover:text-red-600 px-4 py-2 rounded-xl hover:bg-red-50 transition-all flex items-center gap-2 font-semibold">
@@ -166,12 +169,57 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
 
         <!-- Main Body -->
         <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
-            <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                <!-- Projects injected here -->
-                <div class="col-span-full text-center py-20 text-gray-400">
-                    <i class="ri-loader-4-line animate-spin text-4xl"></i>
-                    <p class="mt-4 font-medium">Loading projects...</p>
+            <!-- Mobile tab switcher (sidebar is hidden on small screens) -->
+            <div class="md:hidden flex gap-2 mb-6 bg-white p-1.5 rounded-xl border border-gray-200">
+                <button data-tab="projects" onclick="switchTab('projects')" class="tab-link flex-1 py-2 rounded-lg font-bold text-sm bg-blue-600 text-white">Projects</button>
+                <button data-tab="testimonials" onclick="switchTab('testimonials')" class="tab-link flex-1 py-2 rounded-lg font-bold text-sm text-gray-500">Testimonials</button>
+            </div>
+
+            <!-- Projects View -->
+            <div id="projectsView">
+                <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- Projects injected here -->
+                    <div class="col-span-full text-center py-20 text-gray-400">
+                        <i class="ri-loader-4-line animate-spin text-4xl"></i>
+                        <p class="mt-4 font-medium">Loading projects...</p>
+                    </div>
                 </div>
+            </div>
+
+            <!-- Testimonials View -->
+            <div id="testimonialsView" class="hidden space-y-6">
+                <!-- Uploader -->
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <h3 class="font-black text-lg text-gray-900 mb-1 flex items-center gap-2"><i class="ri-image-add-fill text-blue-600"></i> Upload Testimonial Images</h3>
+                    <p class="text-sm text-gray-500 mb-5">Screenshots of client reviews / chats. You can select multiple images at once.</p>
+
+                    <form id="testimonialForm" class="space-y-4">
+                        <input type="hidden" name="secret" value="<?php echo $secret; ?>">
+
+                        <div id="tDropZone" onclick="document.getElementById('tImages').click()" class="flex flex-col items-center justify-center px-6 py-10 border-2 border-gray-300 border-dashed rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all bg-gray-50 cursor-pointer text-center">
+                            <i class="ri-upload-cloud-2-fill text-5xl text-blue-500"></i>
+                            <p class="mt-2 text-sm font-bold text-gray-700"><span class="text-blue-600">Click to choose</span> or drag &amp; drop images here</p>
+                            <p class="text-xs text-gray-500 mt-1">PNG, JPG, WEBP, GIF — up to 5MB each</p>
+                            <input id="tImages" name="images[]" type="file" accept="image/*" multiple class="sr-only">
+                        </div>
+
+                        <div id="tPreviews" class="hidden grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <div class="relative flex-1">
+                                <i class="ri-user-3-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" name="clientName" maxlength="80" placeholder="Client name (optional)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all font-medium text-gray-800">
+                            </div>
+                            <button type="submit" id="tSubmitBtn" class="bg-gray-900 hover:bg-black text-white font-bold py-2.5 px-6 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                                <i class="ri-upload-2-line"></i> Upload
+                            </button>
+                        </div>
+                        <div id="tStatus" class="hidden rounded-xl p-3 text-sm font-bold text-center"></div>
+                    </form>
+                </div>
+
+                <!-- List -->
+                <div id="testimonialsGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5"></div>
             </div>
         </main>
     </div>
@@ -292,17 +340,19 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">Project Image <span class="text-red-500">*</span></label>
-                        <div class="mt-1 flex justify-center px-6 pt-6 pb-8 border-2 border-gray-300 border-dashed rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all bg-gray-50 relative group cursor-pointer overflow-hidden" id="dropZone" onclick="document.getElementById('imageUpload').click()">
-                            <img id="imagePreview" src="" class="absolute inset-0 w-full h-full object-cover hidden" alt="Preview">
-                            <div id="uploadUi" class="space-y-2 text-center relative z-10 bg-white/80 p-4 rounded-xl backdrop-blur-sm group-hover:bg-white transition-all">
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Project Images <span class="text-red-500">*</span></label>
+                        <p class="text-xs text-gray-500 mb-2"><i class="ri-information-line"></i> The <b>first</b> image is the cover. Use the arrows to reorder.</p>
+                        <!-- Gallery: existing + newly added images (rendered by JS) -->
+                        <div id="galleryGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-3"></div>
+                        <div class="flex justify-center px-6 py-6 border-2 border-gray-300 border-dashed rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all bg-gray-50 cursor-pointer" id="dropZone" onclick="document.getElementById('imageUpload').click()">
+                            <div class="space-y-1 text-center">
                                 <i class="ri-image-add-fill text-4xl text-blue-500"></i>
-                                <div class="flex text-sm text-gray-600 justify-center font-medium">
-                                    <span class="text-blue-600 hover:text-blue-500">Click to upload image</span>
+                                <div class="text-sm text-gray-600 font-medium">
+                                    <span class="text-blue-600">Click to add images</span> or drag &amp; drop
                                 </div>
-                                <p class="text-xs text-gray-500">PNG, JPG, WEBP up to 5MB</p>
+                                <p class="text-xs text-gray-500">You can select multiple — PNG, JPG, WEBP</p>
                             </div>
-                            <input id="imageUpload" name="image" type="file" class="sr-only" accept="image/*" onchange="handleImage(this)">
+                            <input id="imageUpload" type="file" class="sr-only" accept="image/*" multiple onchange="addGalleryFiles(this.files); this.value='';">
                         </div>
                     </div>
 
@@ -390,9 +440,7 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
                 document.getElementById('modalTitle').innerHTML = '<i class="ri-folder-add-fill text-blue-600"></i> Create New Project';
                 selectedTechs.clear();
                 renderTechSelector();
-                document.getElementById('imagePreview').classList.add('hidden');
-                document.getElementById('uploadUi').classList.remove('bg-white/90');
-                document.getElementById('uploadUi').classList.add('bg-white/80');
+                setGallery([]);
             }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -427,16 +475,10 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
 
             document.getElementById('modalTitle').innerHTML = '<i class="ri-edit-fill text-blue-600"></i> Edit Project';
             
-            // Show existing image in preview
-            const preview = document.getElementById('imagePreview');
-            const ui = document.getElementById('uploadUi');
-            if (p.image) {
-                preview.src = p.image;
-                preview.classList.remove('hidden');
-                ui.classList.remove('bg-white/80');
-                ui.classList.add('bg-white/90');
-            }
-            
+            // Load existing images into the gallery manager
+            const existing = (p.images && p.images.length) ? p.images : (p.image ? [p.image] : []);
+            setGallery(existing);
+
             openModal(true);
         }
 
@@ -450,23 +492,66 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
             }, 300);
         }
 
-        function handleImage(input) {
-            const preview = document.getElementById('imagePreview');
-            const ui = document.getElementById('uploadUi');
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    preview.src = e.target.result;
-                    preview.classList.remove('hidden');
-                    ui.classList.remove('bg-white/80');
-                    ui.classList.add('bg-white/90');
-                }
-                reader.readAsDataURL(input.files[0]);
-            } else {
-                preview.classList.add('hidden');
-                ui.classList.add('bg-white/80');
-            }
+        // ================= Project gallery manager =================
+        // Each item: { type: 'existing', src: 'assets/...' } or { type: 'new', file: File, src: blobURL }
+        let gallery = [];
+
+        function setGallery(paths) {
+            gallery.forEach(g => g.type === 'new' && URL.revokeObjectURL(g.src));
+            gallery = paths.map(src => ({ type: 'existing', src }));
+            renderGallery();
         }
+
+        function addGalleryFiles(files) {
+            Array.from(files).filter(f => f.type.startsWith('image/')).forEach(file => {
+                gallery.push({ type: 'new', file, src: URL.createObjectURL(file) });
+            });
+            renderGallery();
+        }
+
+        function moveGalleryItem(i, dir) {
+            const j = i + dir;
+            if (j < 0 || j >= gallery.length) return;
+            [gallery[i], gallery[j]] = [gallery[j], gallery[i]];
+            renderGallery();
+        }
+
+        function removeGalleryItem(i) {
+            const [item] = gallery.splice(i, 1);
+            if (item && item.type === 'new') URL.revokeObjectURL(item.src);
+            renderGallery();
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            grid.innerHTML = '';
+            grid.classList.toggle('hidden', gallery.length === 0);
+            gallery.forEach((item, i) => {
+                const el = document.createElement('div');
+                el.className = `relative aspect-[4/3] rounded-xl overflow-hidden border-2 ${i === 0 ? 'border-blue-500' : 'border-gray-200'} bg-gray-100 group`;
+                el.innerHTML = `
+                    <img src="${item.src}" class="w-full h-full object-cover">
+                    ${i === 0 ? '<span class="absolute top-1 left-1 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">COVER</span>' : ''}
+                    ${item.type === 'new' ? '<span class="absolute bottom-1 left-1 bg-green-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">NEW</span>' : ''}
+                    <button type="button" data-act="remove" class="absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm shadow" title="Remove"><i class="ri-close-line"></i></button>
+                    <div class="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button type="button" data-act="left" class="bg-white/90 hover:bg-white w-6 h-6 rounded-full flex items-center justify-center text-sm shadow ${i === 0 ? 'hidden' : ''}" title="Move left"><i class="ri-arrow-left-s-line"></i></button>
+                        <button type="button" data-act="right" class="bg-white/90 hover:bg-white w-6 h-6 rounded-full flex items-center justify-center text-sm shadow ${i === gallery.length - 1 ? 'hidden' : ''}" title="Move right"><i class="ri-arrow-right-s-line"></i></button>
+                    </div>`;
+                el.querySelector('[data-act="remove"]').onclick = () => removeGalleryItem(i);
+                el.querySelector('[data-act="left"]').onclick = () => moveGalleryItem(i, -1);
+                el.querySelector('[data-act="right"]').onclick = () => moveGalleryItem(i, 1);
+                grid.appendChild(el);
+            });
+        }
+
+        // Drag & drop onto the drop zone
+        (function () {
+            const dz = document.getElementById('dropZone');
+            ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('border-blue-500', 'bg-blue-50'); }));
+            ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('border-blue-500', 'bg-blue-50'); }));
+            dz.addEventListener('drop', e => addGalleryFiles(e.dataTransfer.files));
+        })();
 
         async function toggleStatus(id, field, currentValue) {
             try {
@@ -603,10 +688,8 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
             
             const form = e.target;
             const projectId = document.getElementById('projectId').value;
-            const imageInput = document.getElementById('imageUpload');
-
-            if (!projectId && (!imageInput.files || imageInput.files.length === 0)) {
-                alert("Please select a project image.");
+            if (gallery.length === 0) {
+                alert("Please add at least one project image.");
                 return;
             }
 
@@ -624,7 +707,22 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
             status.classList.add('hidden');
             
             const formData = new FormData(form);
-            
+            // Gallery: kept existing images + new files + final order (first = cover)
+            const keep = [];
+            const order = [];
+            let newIdx = 0;
+            gallery.forEach(item => {
+                if (item.type === 'existing') {
+                    keep.push(item.src);
+                    order.push(item.src);
+                } else {
+                    formData.append('images[]', item.file);
+                    order.push('__new__:' + newIdx++);
+                }
+            });
+            formData.append('keepImages', JSON.stringify(keep));
+            formData.append('imageOrder', JSON.stringify(order));
+
             try {
                 // Artificial delay to show the loading animation for better UX
                 await new Promise(resolve => setTimeout(resolve, 800));
@@ -644,9 +742,7 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
                         form.reset();
                         selectedTechs.clear();
                         renderTechSelector();
-                        document.getElementById('imagePreview').classList.add('hidden');
-                        document.getElementById('uploadUi').classList.remove('bg-white/90');
-                        document.getElementById('uploadUi').classList.add('bg-white/80');
+                        setGallery([]);
                         closeModal();
                         loadProjects();
                         status.classList.add('hidden');
@@ -664,6 +760,171 @@ $isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'
                 btn.classList.remove('opacity-80', 'cursor-not-allowed');
             }
         });
+
+        // ================= Tabs =================
+        let currentTab = 'projects';
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('projectsView').classList.toggle('hidden', tab !== 'projects');
+            document.getElementById('testimonialsView').classList.toggle('hidden', tab !== 'testimonials');
+            document.getElementById('newProjectBtn').classList.toggle('hidden', tab !== 'projects');
+            document.getElementById('pageTitle').textContent = tab === 'projects' ? 'Manage Projects' : 'Manage Testimonials';
+
+            document.querySelectorAll('.tab-link').forEach(link => {
+                const active = link.dataset.tab === tab;
+                link.classList.toggle('bg-blue-600', active);
+                link.classList.toggle('text-white', active);
+                link.classList.toggle('text-gray-400', !active && link.tagName === 'A');
+                link.classList.toggle('text-gray-500', !active && link.tagName === 'BUTTON');
+            });
+
+            if (tab === 'testimonials') loadTestimonials();
+        }
+
+        // ================= Testimonials =================
+        let allTestimonials = [];
+        let pendingFiles = [];
+        const tInput = document.getElementById('tImages');
+        const tDrop = document.getElementById('tDropZone');
+        const tPreviews = document.getElementById('tPreviews');
+
+        function setPendingFiles(fileList) {
+            pendingFiles = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+            renderPendingPreviews();
+        }
+
+        function renderPendingPreviews() {
+            tPreviews.innerHTML = '';
+            tPreviews.classList.toggle('hidden', pendingFiles.length === 0);
+            pendingFiles.forEach((file, idx) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'relative aspect-square rounded-xl overflow-hidden border border-gray-200 bg-gray-100';
+                const img = document.createElement('img');
+                img.className = 'w-full h-full object-cover';
+                img.src = URL.createObjectURL(file);
+                img.onload = () => URL.revokeObjectURL(img.src);
+                const rm = document.createElement('button');
+                rm.type = 'button';
+                rm.className = 'absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm shadow';
+                rm.innerHTML = '<i class="ri-close-line"></i>';
+                rm.onclick = (e) => { e.stopPropagation(); pendingFiles.splice(idx, 1); renderPendingPreviews(); };
+                wrap.append(img, rm);
+                tPreviews.appendChild(wrap);
+            });
+        }
+
+        tInput.addEventListener('change', () => setPendingFiles(tInput.files));
+        ['dragenter', 'dragover'].forEach(ev => tDrop.addEventListener(ev, e => {
+            e.preventDefault();
+            tDrop.classList.add('border-blue-500', 'bg-blue-50');
+        }));
+        ['dragleave', 'drop'].forEach(ev => tDrop.addEventListener(ev, e => {
+            e.preventDefault();
+            tDrop.classList.remove('border-blue-500', 'bg-blue-50');
+        }));
+        tDrop.addEventListener('drop', e => setPendingFiles(e.dataTransfer.files));
+
+        function showTStatus(msg, ok) {
+            const s = document.getElementById('tStatus');
+            s.innerHTML = msg;
+            s.className = `rounded-xl p-3 text-sm font-bold text-center ${ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`;
+        }
+
+        document.getElementById('testimonialForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (pendingFiles.length === 0) {
+                showTStatus('Please choose at least one image.', false);
+                return;
+            }
+            const btn = document.getElementById('tSubmitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ri-loader-4-line animate-spin"></i> Uploading...';
+
+            const fd = new FormData();
+            fd.append('secret', secret);
+            fd.append('clientName', e.target.elements['clientName'].value);
+            pendingFiles.forEach(f => fd.append('images[]', f));
+
+            try {
+                const res = await fetch('api/testimonials.php', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (res.ok) {
+                    let msg = `<i class="ri-checkbox-circle-fill"></i> ${data.added.length} image(s) uploaded!`;
+                    if (data.errors && data.errors.length) msg += `<br><span class="font-medium text-orange-600">Skipped: ${data.errors.join(', ')}</span>`;
+                    showTStatus(msg, true);
+                    e.target.reset();
+                    pendingFiles = [];
+                    renderPendingPreviews();
+                    loadTestimonials();
+                } else {
+                    showTStatus(data.error || 'Upload failed', false);
+                }
+            } catch (err) {
+                showTStatus('Network error occurred', false);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ri-upload-2-line"></i> Upload';
+            }
+        });
+
+        async function loadTestimonials() {
+            const grid = document.getElementById('testimonialsGrid');
+            grid.innerHTML = `<div class="col-span-full text-center py-10 text-gray-400"><i class="ri-loader-4-line animate-spin text-3xl"></i></div>`;
+            try {
+                const res = await fetch('api/testimonials.php');
+                allTestimonials = await res.json();
+                grid.innerHTML = '';
+                if (allTestimonials.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full text-center py-16 text-gray-500 font-medium bg-white rounded-2xl border border-dashed border-gray-300">No testimonials yet. Upload your first one above!</div>`;
+                    return;
+                }
+                allTestimonials.forEach(t => {
+                    const active = t.isActive !== false;
+                    const card = document.createElement('div');
+                    card.className = 'bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all group flex flex-col';
+                    card.innerHTML = `
+                        <div class="relative h-56 bg-gray-100 overflow-hidden">
+                            <a href="${t.image}" target="_blank"><img src="${t.image}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"></a>
+                            ${!active ? `<div class="absolute inset-0 bg-gray-900/60 flex items-center justify-center pointer-events-none"><span class="bg-gray-800 text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest"><i class="ri-eye-off-line"></i> Hidden</span></div>` : ''}
+                        </div>
+                        <div class="p-3 flex items-center justify-between gap-2">
+                            <span class="text-sm font-bold text-gray-700 truncate"></span>
+                            <div class="flex gap-2 shrink-0">
+                                <button onclick="toggleTestimonial('${t.id}', ${!active})" title="${active ? 'Hide' : 'Show'}" class="w-8 h-8 rounded-full flex items-center justify-center transition-colors ${active ? 'bg-green-50 text-green-700 hover:bg-green-100' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">
+                                    <i class="${active ? 'ri-eye-line' : 'ri-eye-off-line'}"></i>
+                                </button>
+                                <button onclick="deleteTestimonial('${t.id}')" title="Delete" class="w-8 h-8 rounded-full flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100 transition-colors">
+                                    <i class="ri-delete-bin-line"></i>
+                                </button>
+                            </div>
+                        </div>`;
+                    // set name via textContent to avoid HTML injection
+                    card.querySelector('span.truncate').textContent = t.clientName || 'Client';
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-red-500 font-bold">Error loading testimonials</div>`;
+            }
+        }
+
+        async function toggleTestimonial(id, isActive) {
+            const res = await fetch('api/testimonials.php', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ secret, id, isActive })
+            });
+            if (res.ok) loadTestimonials(); else alert('Error updating testimonial');
+        }
+
+        async function deleteTestimonial(id) {
+            if (!confirm('Delete this testimonial image permanently?')) return;
+            const res = await fetch('api/testimonials.php', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ secret, id })
+            });
+            if (res.ok) loadTestimonials(); else alert('Error deleting testimonial');
+        }
 
         // Init
         loadProjects();

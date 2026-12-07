@@ -583,6 +583,7 @@ body { max-width: 100%; }
   z-index: 2;
 }
 .tunnel-slide {
+  will-change: transform, opacity; /* GPU layer: scale/fade without repainting */
   position: absolute;
   inset: 0;
   display: flex;
@@ -603,7 +604,7 @@ body { max-width: 100%; }
   white-space: nowrap;
 }
 .tunnel-left,
-.tunnel-right { display: inline-block; }
+.tunnel-right { display: inline-block; will-change: transform, opacity; }
 .tunnel-left { color: #141414; }
 .tunnel-right {
   color: #f96b00;
@@ -630,7 +631,9 @@ body { max-width: 100%; }
 @media (max-width: 768px) {
   .tunnel-stage { perspective: 300px; }
   /* smaller planes on phones: keeps GPU layers under the ~4096px mobile limit */
-  .tunnel-plane { width: 1600px; margin-left: -800px; height: 1400px; }
+  .tunnel-plane { width: 1200px; margin-left: -600px; height: 1400px; }
+  /* the blurred glow is redrawn every frame while the headline scales — too heavy for phones */
+  .tunnel-right { text-shadow: none; }
   .tunnel-row { height: 110px; line-height: 110px; font-size: 120px; }
   .tunnel-title { flex-direction: column; align-items: center; gap: 0; font-size: clamp(44px, 13vw, 90px); }
   .tunnel-sub { letter-spacing: 0.12em; }

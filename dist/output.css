@@ -3519,6 +3519,8 @@ body {
 }
 
 .tunnel-slide {
+  will-change: transform, opacity;
+  /* GPU layer: scale/fade without repainting */
   position: absolute;
   inset: 0;
   display: flex;
@@ -3543,6 +3545,7 @@ body {
 .tunnel-left,
 .tunnel-right {
   display: inline-block;
+  will-change: transform, opacity;
 }
 
 .tunnel-left {
@@ -3586,9 +3589,15 @@ body {
   /* smaller planes on phones: keeps GPU layers under the ~4096px mobile limit */
 
   .tunnel-plane {
-    width: 1600px;
-    margin-left: -800px;
+    width: 1200px;
+    margin-left: -600px;
     height: 1400px;
+  }
+
+  /* the blurred glow is redrawn every frame while the headline scales — too heavy for phones */
+
+  .tunnel-right {
+    text-shadow: none;
   }
 
   .tunnel-row {

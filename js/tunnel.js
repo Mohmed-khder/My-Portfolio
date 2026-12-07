@@ -2,29 +2,37 @@
 // Ceiling & floor are two CSS planes rotated 90deg inside a perspective stage.
 // Scrolling moves the word rows toward the viewer (fly-through effect) while
 // a sequence of headlines (.tunnel-slide) flies in from the sides, then past the camera.
+//
+// Performance: the rows LOOP (every 3rd row is orange, so the pattern repeats every
+// 3 rows). Shifting by 3 rows looks identical, so we wrap the offset and only need
+// enough rows to fill the tunnel once. That keeps the moving layers small — important
+// on phones, which draw them at 2–3x pixel density.
 (function () {
-  const SCROLL_PER_SLIDE = 110; // % of screen height of scrolling per headline → more slides = longer scroll
-  const PRE_ROWS = 2;           // rows the tunnel drifts before it gets pinned
-  // Rows travelled per headline. Phones use fewer so the moving text layer stays small:
-  // mobile GPUs (esp. Facebook/Instagram in-app browsers) can't draw layers taller than ~4096px
-  // and just cut them off — that's what broke the tunnel on phones.
-  const rowsPerSlide = () => (window.innerWidth <= 768 ? 2 : 4);
+  const isMobile = () => window.innerWidth <= 768;
+  // % of screen height scrolled per headline. Phones use less: swipes are short,
+  // so 110% per headline felt slow there.
+  const scrollPerSlide = () => (isMobile() ? 60 : 110);
+  const PRE_ROWS = 2;      // rows the tunnel drifts before it gets pinned
+  const ROWS_PER_SLIDE = 4; // rows travelled per headline (looping, so it costs nothing)
+  const PATTERN = 3;       // colour pattern repeats every 3 rows (see .tunnel-row:nth-child(3n))
 
-  function buildRows(slideCount) {
+  function buildRows() {
     document.querySelectorAll(".tunnel-rows").forEach((wrap) => {
       if (wrap.childElementCount) return;
       const word = wrap.dataset.word || "";
+      // fewer repeats per row on phones = narrower layer
+      const text = isMobile() ? `${word} ${word}` : `${word} ${word} ${word}`;
       const addRow = () => {
         const row = document.createElement("div");
         row.className = "tunnel-row";
-        row.textContent = `${word} ${word} ${word}`;
+        row.textContent = text;
         wrap.appendChild(row);
         return row;
       };
-      // measure one row, then create only as many rows as the animation really needs
+      // measure one row, then build just enough to fill the depth + one pattern for the loop
       const rowH = addRow().offsetHeight || 200;
       const planeDepth = wrap.parentElement.offsetHeight || 2600;
-      const total = Math.ceil(planeDepth / rowH) + PRE_ROWS + rowsPerSlide() * slideCount + 4;
+      const total = Math.ceil(planeDepth / rowH) + PATTERN + 1;
       for (let i = 1; i < total; i++) addRow();
     });
   }
@@ -38,7 +46,7 @@
     }
     const section = document.getElementById("tunnel");
     if (!section) return;
-    buildRows(section.querySelectorAll(".tunnel-slide").length);
+    buildRows();
 
     // No GSAP (CDN blocked) or user prefers less motion → show only the first headline, static
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -56,17 +64,32 @@
     const fog = section.querySelector(".tunnel-fog");
     const n = slides.length;
 
-    const rowH = () => ceilingRows.firstElementChild.offsetHeight;
-    // rows per slide is fixed at load time (it decided how many rows were built)
-    const perSlide = rowsPerSlide();
-    const pre = () => rowH() * PRE_ROWS;              // drift before pinning
-    const travel = () => rowH() * (perSlide * n);     // drift while pinned (scales with number of slides)
+    let rowH = ceilingRows.firstElementChild.offsetHeight;
+    const pre = () => rowH * PRE_ROWS;
+    const travel = () => rowH * ROWS_PER_SLIDE * n;
 
-    // Rows drift before the section is pinned, so it already feels alive.
-    // Ceiling moves up (-y), floor moves down (+y) = both come toward the viewer.
-    const preTrigger = { trigger: section, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true };
-    gsap.fromTo(ceilingRows, { y: 0 }, { y: () => -pre(), ease: "none", scrollTrigger: preTrigger });
-    gsap.fromTo(floorRows, { y: 0 }, { y: () => pre(), ease: "none", scrollTrigger: { ...preTrigger } });
+    // One "distance travelled" value drives both planes; it's wrapped to the pattern
+    // length so the rows loop forever. Ceiling moves up (-y), floor down (+y) = toward us.
+    const setCeiling = gsap.quickSetter(ceilingRows, "y", "px");
+    const setFloor = gsap.quickSetter(floorRows, "y", "px");
+    const flight = { dist: 0 };
+    const applyFlight = () => {
+      const d = flight.dist % (rowH * PATTERN);
+      setCeiling(-d);
+      setFloor(d);
+    };
+    applyFlight();
+
+    // Drift before the section is pinned, so it already feels alive
+    gsap.fromTo(flight, { dist: 0 }, {
+      dist: () => pre(),
+      ease: "none",
+      onUpdate: applyFlight,
+      scrollTrigger: {
+        trigger: section, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true,
+        onRefresh: () => { rowH = ceilingRows.firstElementChild.offsetHeight; },
+      },
+    });
 
     // All slides start hidden
     slides.forEach((s) => {
@@ -80,8 +103,8 @@
       scrollTrigger: {
         trigger: section,
         start: "top top",
-        end: () => "+=" + (window.innerHeight * SCROLL_PER_SLIDE * n) / 100,
-        scrub: 0.4, // small smoothing; bigger = more "lag" behind the scroll
+        end: () => "+=" + (window.innerHeight * scrollPerSlide() * n) / 100,
+        scrub: isMobile() ? true : 0.4, // phones: follow the finger directly (smoothing felt laggy)
         pin: true,
         anticipatePin: 1,
         invalidateOnRefresh: true,
@@ -89,8 +112,9 @@
     });
 
     // Fly-through for the whole pinned duration (1 time unit per slide)
-    tl.fromTo(ceilingRows, { y: () => -pre() }, { y: () => -pre() - travel(), duration: n, immediateRender: false }, 0)
-      .fromTo(floorRows, { y: () => pre() }, { y: () => pre() + travel(), duration: n, immediateRender: false }, 0)
+    tl.fromTo(flight, { dist: () => pre() }, {
+      dist: () => pre() + travel(), duration: n, immediateRender: false, onUpdate: applyFlight,
+    }, 0)
       .fromTo(fog, { opacity: 0.6 }, { opacity: 1, duration: 0.5 }, 0);
 
     slides.forEach((slide, i) => {

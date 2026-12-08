@@ -36,22 +36,36 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // up and down button
-let btn = document.querySelector(".top");
-window.onscroll = function () {
-  if (window.scrollY >= 600) {
-    btn.style.display = "block";
-  } else {
-    btn.style.display = "none";
-  }
-};
+// Back-to-top button: appears after scrolling, ring shows how far down the page you are
+(function () {
+  const btn = document.getElementById("scrollTopBtn");
+  if (!btn) return;
+  const ring = btn.querySelector(".scroll-top__progress");
+  const CIRCUMFERENCE = 150.8; // 2 * PI * 24 (matches the CSS)
+  let ticking = false;
 
-btn.onclick = function () {
-  window.scrollTo({
-    left: 0,
-    top: 0,
-    behavior: "smooth",
+  function update() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+    ring.style.strokeDashoffset = CIRCUMFERENCE * (1 - progress);
+    btn.classList.toggle("is-visible", window.scrollY > 400);
+    ticking = false;
+  }
+
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update); // at most once per frame
+    }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+
+  btn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
-};
+
+  update();
+})();
 
 // Smooth scrolling for in-page links (#home, #projects, ...).
 // Done in JS because CSS "scroll-behavior: smooth" breaks GSAP ScrollTrigger pinning.

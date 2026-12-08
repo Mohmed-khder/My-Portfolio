@@ -37,6 +37,55 @@
     });
   }
 
+  // ---------- Mobile: self-playing loop (no scroll needed) ----------
+  function initAutoplay(section, ceilingRows, floorRows, slides) {
+    const rowH = ceilingRows.firstElementChild.offsetHeight;
+    const period = rowH * PATTERN;
+
+    // Rows fly toward the viewer forever (one pattern length per loop = seamless)
+    const setCeiling = gsap.quickSetter(ceilingRows, "y", "px");
+    const setFloor = gsap.quickSetter(floorRows, "y", "px");
+    const flight = { dist: 0 };
+    const fly = gsap.to(flight, {
+      dist: period,
+      duration: 2.2,
+      ease: "none",
+      repeat: -1,
+      paused: true,
+      onUpdate: () => { setCeiling(-flight.dist); setFloor(flight.dist); },
+    });
+
+    // Headlines: in from the sides → hold → fly past the camera → next one (loops)
+    const tl = gsap.timeline({ repeat: -1, paused: true });
+    const IN = 0.6, HOLD = 1.6, OUT = 0.5;
+    slides.forEach((slide, i) => {
+      const t = i * (IN + HOLD + OUT);
+      const left = slide.querySelector(".tunnel-left");
+      const right = slide.querySelector(".tunnel-right");
+      const sub = slide.querySelector(".tunnel-sub");
+      tl.set(slide, { scale: 1, opacity: 1 }, t)
+        .fromTo(left, { xPercent: -160, opacity: 0 }, { xPercent: 0, opacity: 1, duration: IN, ease: "power3.out" }, t)
+        .fromTo(right, { xPercent: 160, opacity: 0 }, { xPercent: 0, opacity: 1, duration: IN, ease: "power3.out" }, t)
+        .fromTo(sub, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power1.out" }, t + IN * 0.6)
+        .to(slide, { scale: 2.2, opacity: 0, duration: OUT, ease: "power2.in" }, t + IN + HOLD);
+    });
+    // everything starts hidden
+    slides.forEach((s) => {
+      gsap.set([s.querySelector(".tunnel-left"), s.querySelector(".tunnel-right"), s.querySelector(".tunnel-sub")], { opacity: 0 });
+    });
+
+    // Only animate while the section is on screen (saves battery & keeps scrolling smooth)
+    ScrollTrigger.create({
+      trigger: section,
+      start: "top 85%",
+      end: "bottom 15%",
+      onToggle: (self) => {
+        if (self.isActive) { fly.play(); tl.play(); }
+        else { fly.pause(); tl.pause(); }
+      },
+    });
+  }
+
   let initialized = false;
 
   window.initTunnel = function () {
@@ -63,6 +112,12 @@
     const slides = gsap.utils.toArray(section.querySelectorAll(".tunnel-slide"));
     const fog = section.querySelector(".tunnel-fog");
     const n = slides.length;
+
+    // Phones: no pinning / no scroll-jacking — the tunnel plays by itself (lighter experience)
+    if (isMobile()) {
+      initAutoplay(section, ceilingRows, floorRows, slides);
+      return;
+    }
 
     let rowH = ceilingRows.firstElementChild.offsetHeight;
     const pre = () => rowH * PRE_ROWS;

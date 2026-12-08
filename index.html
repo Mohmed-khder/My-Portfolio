@@ -57,8 +57,9 @@
     <div id="data" class="hidden">
         <!-- Floating Island Glassmorphic Header -->
         <header class="fixed top-2 sm:top-4 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none transition-all duration-300" id="mainHeader">
-            <div class="max-w-5xl mx-auto pointer-events-auto">
-                <div class="bg-white/85 backdrop-blur-xl border border-white/80 shadow-[0_8px_30px_rgb(0,0,0,0.07)] rounded-full px-3 py-1.5 sm:px-5 sm:py-2 flex items-center justify-between gap-3 transition-all duration-300" id="navbarPill">
+            <!-- wrapper stays click-through: the hidden mobile menu still takes up space below the pill -->
+            <div class="max-w-5xl mx-auto">
+                <div class="pointer-events-auto bg-white/85 backdrop-blur-xl border border-white/80 shadow-[0_8px_30px_rgb(0,0,0,0.07)] rounded-full px-3 py-1.5 sm:px-5 sm:py-2 flex items-center justify-between gap-3 transition-all duration-300" id="navbarPill">
                     
                     <!-- Left: Brand / Logo with Bigger Avatar -->
                     <a href="#home" class="flex items-center gap-3 group focus:outline-none">
@@ -97,7 +98,7 @@
                 </div>
 
                 <!-- Mobile Dropdown Menu (Floating Glass Card) -->
-                <div id="mobileMenu" class="mt-2.5 bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-gray-100 p-5 transition-all duration-300 opacity-0 invisible scale-95 origin-top md:hidden max-h-[calc(100vh-6rem)] overflow-y-auto">
+                <div id="mobileMenu" class="pointer-events-auto mt-2.5 bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-gray-100 p-5 transition-all duration-300 opacity-0 invisible scale-95 origin-top md:hidden max-h-[calc(100vh-6rem)] overflow-y-auto">
                     <!-- Clean Text Links Without Icons -->
                     <div class="flex flex-col text-center divide-y divide-gray-100 mb-4">
                         <a href="#home" class="mobile-link py-3 text-base font-bold text-gray-800 hover:text-assent-secondary hover:bg-orange-50/50 rounded-xl transition-all">Home</a>
@@ -159,9 +160,14 @@
         </div>
         <!-- end links -->
         <!-- start top button -->
-        <button
-            class="top  p-[12px] bg-assent-secondary text-[#fff] border rounded-md  font-bold fixed right-[20px] bottom-[20px] z-[60] shadow-lg hover:bg-[#fff] hover:text-assent-secondary transition-all duration-300"><i
-                class="ri-arrow-up-line text-xl"></i></button>
+        <!-- Ring fills with scroll progress (driven by js/main.js) -->
+        <button class="scroll-top" id="scrollTopBtn" type="button" aria-label="Back to top" title="Back to top">
+            <svg class="scroll-top__ring" viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="scroll-top__track" cx="26" cy="26" r="24"></circle>
+                <circle class="scroll-top__progress" cx="26" cy="26" r="24"></circle>
+            </svg>
+            <i class="ri-arrow-up-line scroll-top__icon" aria-hidden="true"></i>
+        </button>
         <!-- end top button -->
         <!-- start hero -->
         <section class="hero relative min-h-screen flex items-center bg-gradient-to-br from-gray-50 to-gray-200 pt-28 pb-20 sm:pt-32 lg:pt-36 overflow-hidden" id="home">

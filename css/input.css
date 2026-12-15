@@ -4,8 +4,7 @@
 
 
 /* Stop sideways scrolling on phones.
-   - "clip" (not "hidden") so <html>/<body> do NOT become their own scroll container,
-     which would break GSAP ScrollTrigger (it listens to window scrolling).
+   - "clip" (not "hidden") so <html>/<body> do NOT become their own scroll container.
    - The overflow-x-hidden class was removed from <body> for the same reason. */
 html { overflow-x: hidden; }
 @supports (overflow: clip) {
@@ -13,8 +12,7 @@ html { overflow-x: hidden; }
 }
 body { max-width: 100%; }
 
-/* NOTE: no CSS "scroll-behavior: smooth" — it breaks GSAP ScrollTrigger pinning
-   (causes white gaps). Smooth anchor scrolling is done in js/main.js instead. */
+/* Smooth anchor scrolling is done in js/main.js */
 
 /* width */
 ::-webkit-scrollbar {
@@ -575,138 +573,177 @@ body { max-width: 100%; }
 .testimonial-lightbox__close:hover { background: #f96b00; color: #fff; }
 
 
-/* ================= 3D text tunnel (light mood) ================= */
-.tunnel-section {
-  --tunnel-bg: #f7f5f2;        /* same warm off-white as the projects section */
-  position: relative;
-  height: 100vh;
-  height: 100svh;            /* stable height on phones (address bar) */
-  background: var(--tunnel-bg);
+/* ================= Approach section (lightweight, CSS only) ================= */
+.approach {
   overflow: hidden;
-}
-.tunnel-stage {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  perspective: 400px;
-  perspective-origin: 50% 50%;
-}
-/* Ceiling & floor: big planes laid flat (rotated 90deg) going into the screen */
-.tunnel-plane {
-  position: absolute;
-  left: 50%;
-  width: 3400px;
-  margin-left: -1700px;
-  height: 2600px;            /* depth of the tunnel */
-  overflow: hidden;
-  /* no backface-visibility:hidden — some Android GPUs wrongly cull 90deg planes */
-}
-.tunnel-ceiling {
-  top: 0;
-  transform-origin: top center;
-  transform: rotateX(-90deg);
-}
-.tunnel-floor {
-  bottom: 0;
-  transform-origin: bottom center;
-  transform: rotateX(90deg);
-}
-.tunnel-rows {
-  position: absolute;
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  will-change: transform;
-}
-.tunnel-ceiling .tunnel-rows { top: 0; }   /* extra rows hang past the far edge */
-.tunnel-floor .tunnel-rows { bottom: 0; flex-direction: column-reverse; }
-.tunnel-row {
-  height: 230px;
-  line-height: 230px;
+  /* static spider web, drawn once */
+  background: #f7f5f2 url("../assets/img/web.svg") right top / 100% 100% no-repeat;
+  padding: clamp(72px, 9vw, 136px) 0 0;
   font-family: "Poppins", sans-serif;
+  color: #141414;
+}
+.approach__inner {
+  width: 92%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  gap: 56px;
+}
+.approach__title {
   font-weight: 900;
-  font-size: 250px;
+  font-size: clamp(56px, 9vw, 136px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+.approach__title span { display: block; color: #f96b00; }
+.approach__lead {
+  margin-top: 24px;
+  font-size: clamp(17px, 1.5vw, 21px);
+  font-weight: 500;
+  color: #55504a;
+}
+.approach__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 32px;
+  padding: 15px 30px;
+  border-radius: 999px;
+  background: #141414;
+  color: #fff;
+  font-weight: 700;
+  transition: background-color 0.25s ease;
+}
+.approach__cta i { transition: transform 0.25s ease; }
+.approach__cta:hover { background: #c45200; }
+.approach__cta:hover i { transform: translateX(4px); }
+.approach__cta:focus-visible { outline: 3px solid #f96b00; outline-offset: 3px; }
+.approach__item {
+  padding: 28px 0;
+  border-top: 1px solid #dcd7cf;
+}
+.approach__item:last-child { border-bottom: 1px solid #dcd7cf; }
+.approach__item h3 {
+  font-weight: 800;
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  transition: color 0.25s ease;
+}
+.approach__item:hover h3 { color: #f96b00; }
+.approach__item p {
+  margin-top: 8px;
+  font-size: 16px;
+  color: #55504a;
+}
+/* Only one transform is animated, so the browser never repaints the text */
+.approach__band { margin-top: clamp(56px, 7vw, 104px); padding-bottom: 28px; }
+.approach__track {
+  display: flex;
+  width: max-content;
+  animation: approachScroll 45s linear infinite;
+}
+.approach__half { display: flex; flex-shrink: 0; }
+.approach__half span {
+  padding-right: 0.35em;
+  font-weight: 900;
+  font-size: clamp(56px, 8vw, 120px);
+  line-height: 1.1;
   letter-spacing: -0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   color: #dedad4;
-  user-select: none;
 }
-/* every 3rd row gets a soft brand-orange tint */
-.tunnel-row:nth-child(3n) { color: #fbd3b3; }
+.approach__half span:nth-child(even) { color: #fbd3b3; }
+@keyframes approachScroll {
+  to { transform: translateX(-50%); }
+}
+@media (min-width: 1024px) {
+  .approach__inner { grid-template-columns: 1.15fr 1fr; gap: 80px; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .approach__track { animation: none; }
+}
 
-/* fades the far end of the tunnel into the background = depth */
-.tunnel-fog {
+/* ================= Hero: static web + spider on a thread ================= */
+.hero-web {
+  --web: clamp(270px, 29vw, 500px);
+  --drop: calc(var(--web) * 0.64);  /* how far the spider comes down */
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: var(--web);
+  height: var(--web);
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 60% 24% at 50% 50%, var(--tunnel-bg) 0%, rgba(247, 245, 242, 0.9) 45%, rgba(247, 245, 242, 0) 100%),
-    linear-gradient(to bottom, rgba(247, 245, 242, 0.5) 0%, rgba(247, 245, 242, 0) 18%, rgba(247, 245, 242, 0) 82%, rgba(247, 245, 242, 0.5) 100%);
 }
-
-/* Centre headlines — slides stacked on top of each other */
-.tunnel-center {
+.hero-web img { display: block; width: 100%; height: 100%; max-width: none; }
+.hero-spider {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
+  left: calc(var(--web) * 0.1);
+  top: calc(var(--web) * 0.27);
+  transform-origin: 0 0;
+  animation: spiderSway 5s ease-in-out infinite alternate;
 }
-.tunnel-slide {
-  will-change: transform, opacity; /* GPU layer: scale/fade without repainting */
+/* Thread stretches and spider moves with the same timing, so they stay attached.
+   Only transforms are animated: no repainting of the hero. */
+.hero-spider__thread {
   position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4vw;
+  left: -0.5px;
+  top: 0;
+  width: 1px;
+  height: var(--drop);
+  background: #6f675e;
+  transform-origin: 0 0;
+  animation: threadStretch 18s ease-in-out infinite both;
 }
-.tunnel-title {
-  display: flex;
-  gap: 0.25em;
-  font-family: "Poppins", sans-serif;
-  font-weight: 900;
-  font-size: clamp(44px, 8.5vw, 180px);
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
+.hero-spider__drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: spiderDrop 18s ease-in-out infinite both;
 }
-.tunnel-left,
-.tunnel-right { display: inline-block; will-change: transform, opacity; }
-.tunnel-left { color: #141414; }
-.tunnel-right {
-  color: #f96b00;
-  text-shadow: 0 10px 40px rgba(249, 107, 0, 0.25);
+.hero-spider__body {
+  position: absolute;
+  width: 46px;
+  height: 49px;
+  left: -23px;
+  top: -24.5px;
+  fill: #1b1816;
+  overflow: visible;
+  animation: spiderTurn 18s ease-in-out infinite both;
 }
-.tunnel-sub {
-  margin-top: 16px;
-  padding: 8px 20px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
-  font-family: "Poppins", sans-serif;
-  font-weight: 700;
-  font-size: clamp(12px, 1.3vw, 18px);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #555;
+.hero-spider__legs {
+  fill: none;
+  stroke: #1b1816;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  animation: spiderLegs 0.45s ease-in-out infinite alternate;
 }
-.tunnel-sub span { color: #f96b00; }
-
-/* No GSAP / reduced motion: just show the first headline */
-.tunnel-static .tunnel-slide:not(:first-child) { display: none; }
-
-@media (max-width: 768px) {
-  .tunnel-stage { perspective: 300px; }
-  /* smaller planes on phones: keeps GPU layers under the ~4096px mobile limit */
-  .tunnel-plane { width: 1200px; margin-left: -600px; height: 1400px; }
-  /* the blurred glow is redrawn every frame while the headline scales — too heavy for phones */
-  .tunnel-right { text-shadow: none; }
-  .tunnel-row { height: 110px; line-height: 110px; font-size: 120px; }
-  .tunnel-title { flex-direction: column; align-items: center; gap: 0; font-size: clamp(44px, 13vw, 90px); }
-  .tunnel-sub { letter-spacing: 0.12em; }
+.hero-spider__legs--alt { animation-direction: alternate-reverse; }
+/* down -> rest -> turn around -> climb back -> turn around */
+@keyframes threadStretch {
+  0%, 4% { transform: scaleY(0.06); }
+  34%, 70% { transform: scaleY(1); }
+  95%, 100% { transform: scaleY(0.06); }
+}
+@keyframes spiderDrop {
+  0%, 4% { transform: translateY(calc(var(--drop) * 0.06)); }
+  34%, 70% { transform: translateY(var(--drop)); }
+  95%, 100% { transform: translateY(calc(var(--drop) * 0.06)); }
+}
+@keyframes spiderTurn {
+  0%, 66% { transform: rotate(0deg); }
+  70%, 95% { transform: rotate(180deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes spiderSway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+@keyframes spiderLegs { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@media (max-width: 640px) {
+  .hero-web { --drop: calc(var(--web) * 0.6); }
+  .hero-spider__body { width: 34px; height: 36px; left: -17px; top: -18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-spider, .hero-spider * { animation: none; }
+  .hero-spider__drop { transform: translateY(var(--drop)); }
 }

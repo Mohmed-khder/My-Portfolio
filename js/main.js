@@ -68,7 +68,6 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 
 // Smooth scrolling for in-page links (#home, #projects, ...).
-// Done in JS because CSS "scroll-behavior: smooth" breaks GSAP ScrollTrigger pinning.
 document.addEventListener("click", (e) => {
   const link = e.target.closest('a[href^="#"]');
   if (!link) return;
@@ -255,16 +254,12 @@ window.addEventListener("load", async () => {
     setTimeout(() => {
       if(loader) loader.style.display = "none";
       if(dataContainer) dataContainer.style.display = "block";
-      // GSAP needs the page visible to measure positions
-      if (window.initTunnel) window.initTunnel();
     }, 500);
   }, 2500);
 
   // Fetch projects & testimonials dynamically
   fetchAndRenderTestimonials();
   await fetchAndRenderProjects();
-  // page height changed → let the GSAP tunnel re-measure its pin positions
-  if (window.ScrollTrigger) ScrollTrigger.refresh();
 });
 
 // ================= Testimonials infinite slider =================

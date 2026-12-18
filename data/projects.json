@@ -776,7 +776,8 @@
         "previewLink": "https:\/\/site69104-2d52bz.scloudsite101.com",
         "isActive": null,
         "isFeatured": null,
-        "country": "assets\/flag\/kwd.jpg"
+        "country": "assets\/flag\/kwd.jpg",
+        "isInProgress": true
     },
     {
         "id": "4",

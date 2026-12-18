@@ -1,7 +1,97 @@
 [
     {
+        "id": "47",
+        "title": "Ksa pms",
+        "image": "assets\/img\/projects\/1797618167_0_f0667f.jpeg",
+        "images": [
+            "assets\/img\/projects\/1797618167_0_f0667f.jpeg"
+        ],
+        "category": "category4",
+        "technologies": [
+            "JavaScript",
+            "React",
+            "Next.js",
+            "Tailwind",
+            "TypeScript"
+        ],
+        "techColors": [
+            "#fed600",
+            "#60d8f1",
+            "#000000",
+            "#39bcf9",
+            "#000000"
+        ],
+        "githubLink": "",
+        "previewLink": "https:\/\/sahapms.com\/ar",
+        "isActive": true,
+        "isFeatured": true,
+        "isInProgress": false,
+        "hasIssue": false,
+        "country": "assets\/flag\/sar.jpg"
+    },
+    {
+        "id": "46",
+        "title": "Attendance ksa ",
+        "image": "assets\/img\/projects\/1797617957_0_f54f0f.png",
+        "images": [
+            "assets\/img\/projects\/1797617957_0_f54f0f.png"
+        ],
+        "category": "category4",
+        "technologies": [
+            "JavaScript",
+            "React",
+            "Next.js",
+            "Tailwind",
+            "TypeScript"
+        ],
+        "techColors": [
+            "#fed600",
+            "#60d8f1",
+            "#000000",
+            "#39bcf9",
+            "#000000"
+        ],
+        "githubLink": "",
+        "previewLink": "https:\/\/www.attendanceksa.com\/en",
+        "isActive": true,
+        "isFeatured": true,
+        "isInProgress": false,
+        "hasIssue": false,
+        "country": "assets\/flag\/sar.jpg"
+    },
+    {
+        "id": "45",
+        "title": "ksa System Inventory",
+        "image": "assets\/img\/projects\/1797617837_0_a0cf6b.png",
+        "images": [
+            "assets\/img\/projects\/1797617837_0_a0cf6b.png"
+        ],
+        "category": "category4",
+        "technologies": [
+            "JavaScript",
+            "React",
+            "Next.js",
+            "Tailwind",
+            "TypeScript"
+        ],
+        "techColors": [
+            "#fed600",
+            "#60d8f1",
+            "#000000",
+            "#39bcf9",
+            "#000000"
+        ],
+        "githubLink": "",
+        "previewLink": "https:\/\/www.sahaesystem.com\/en",
+        "isActive": true,
+        "isFeatured": true,
+        "isInProgress": false,
+        "hasIssue": false,
+        "country": "assets\/flag\/sar.jpg"
+    },
+    {
         "id": "44",
-        "title": "Shield",
+        "title": "Shield Aqar",
         "image": "assets\/img\/projects\/1797375100_0_f5a855.png",
         "images": [
             "assets\/img\/projects\/1797375100_0_f5a855.png",
@@ -36,7 +126,7 @@
     },
     {
         "id": "43",
-        "title": "Saha Helpdesk",
+        "title": "Helpdesk ksa",
         "image": "assets\/img\/projects\/1797374669_0_6630e5.png",
         "images": [
             "assets\/img\/projects\/1797374669_0_6630e5.png"
@@ -319,7 +409,13 @@
     {
         "id": "32",
         "title": "Rehltna-Travel",
-        "image": "assets\/img\/projects\/1785138527_Screenshot 2026-07-27 104605.png",
+        "image": "assets\/img\/projects\/1797617601_0_794842.png",
+        "images": [
+            "assets\/img\/projects\/1797617601_0_794842.png",
+            "assets\/img\/projects\/1785138527_Screenshot 2026-07-27 104605.png",
+            "assets\/img\/projects\/1797617601_1_db68f2.png",
+            "assets\/img\/projects\/1797617601_2_df070f.png"
+        ],
         "category": "category4",
         "technologies": [
             "JavaScript",
@@ -411,31 +507,33 @@
     },
     {
         "id": "28",
-        "title": "dr-bassam alkhouri",
-        "image": "assets\/img\/projects\/1783838052_Screenshot 2026-07-12 093132.png",
+        "title": "Dr-Osamma",
+        "image": "assets\/img\/projects\/1797617719_0_9d560f.png",
+        "images": [
+            "assets\/img\/projects\/1797617719_0_9d560f.png"
+        ],
         "category": "category4",
         "technologies": [
             "CSS",
             "JavaScript",
             "React",
             "Next.js",
-            "Tailwind",
-            "PHP"
+            "Tailwind"
         ],
         "techColors": [
             "#264de4",
             "#fed600",
             "#60d8f1",
             "#000000",
-            "#39bcf9",
-            "#7377ad"
+            "#39bcf9"
         ],
         "githubLink": "",
-        "previewLink": "https:\/\/bassamalkhouri.arkanzax.com\/ar",
+        "previewLink": "https:\/\/dr-ossama.wemisc.net\/en",
         "isActive": true,
         "isFeatured": true,
-        "country": "assets\/flag\/aed.jpg",
-        "isInProgress": true
+        "isInProgress": false,
+        "hasIssue": false,
+        "country": "assets\/flag\/egypt.png"
     },
     {
         "id": "27",
@@ -732,7 +830,8 @@
         "previewLink": "https:\/\/medyafalsharq.com\/",
         "isActive": null,
         "isFeatured": null,
-        "country": "assets\/flag\/sar.jpg"
+        "country": "assets\/flag\/sar.jpg",
+        "hasIssue": true
     },
     {
         "id": "6",
@@ -760,7 +859,8 @@
         "isActive": null,
         "isFeatured": null,
         "country": "assets\/flag\/egypt.png",
-        "isInProgress": true
+        "isInProgress": true,
+        "hasIssue": true
     },
     {
         "id": "7",
